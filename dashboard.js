@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const data = JSON.parse($("payload").textContent);
-  const { num, sorted, rowsFor, together, summary, relativeTime } = DashboardModel;
+  const { num, sorted, rowsFor, together, summary, relativeTime, matchSeries } = DashboardModel;
   const state = {
     range: "weekly",
     period: 30,
@@ -302,6 +302,41 @@
   const graph = (id) =>
     `<div class="chart"><canvas id="${id}" aria-label="ELO je Match" role="img"></canvas></div>`;
   const charts = new Map();
+  const matchDate = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin", day: "numeric", month: "short", year: "2-digit",
+  });
+  const touchInput = window.matchMedia("(hover: none) and (pointer: coarse)");
+  function matchTooltip(multiple) {
+    return {
+      title: ([item]) => {
+        const total = item.dataset.matchCount;
+        const number = item.raw.x - item.chart.scales.x.max + total;
+        return (multiple ? item.dataset.label + " · " : "") + `Match ${number} / ${total}`;
+      },
+      label: ({ raw }) => {
+        const delta = num(raw.match.eloDiff);
+        return fmt(raw.y) + " ELO" + (delta === null ? "" : " · " + signed(delta));
+      },
+      afterLabel: ({ raw: { match } }) => [
+        [match.result, match.map, match.score].filter(Boolean).join(" · "),
+        match.date ? matchDate.format(match.date * 1000) : "",
+      ].filter(Boolean),
+      footer: ([item]) => {
+        if (!safe(item?.raw.match.matchUrl)) return "";
+        return touchInput.matches ? "Erneut tippen für FACEIT" : "Klicken, um das FACEIT-Match zu öffnen";
+      },
+    };
+  }
+
+  // In a comparison, use height only to break ties within the closest match column.
+  function comparisonColumn(chart, event, options, final) {
+    const hits = Chart.Interaction.modes.nearest(chart, event, options, final);
+    if (hits.length < 2) return hits;
+    return [hits.reduce((a, b) =>
+      Math.abs(b.element.y - event.y) < Math.abs(a.element.y - event.y) ? b : a
+    )];
+  }
+
   function destroy(id) {
     charts.get(id)?.destroy();
     charts.delete(id);
@@ -309,33 +344,39 @@
   function draw(id, details, n) {
     destroy(id);
     const canvas = $(id);
-    const sets = details.map((d, i) => {
-      const color =
-        details.length > 1
-          ? state.selected.get(d.profile.id)
-          : id === "duel"
-            ? state.selected.get(d.profile.id)
-            : palettes[0];
-      const list = d.matches.slice(0, n).reverse();
+    const multiple = details.length > 1;
+    const sets = details.map((d) => {
+      const color = id === "duel" ? state.selected.get(d.profile.id) : "#ff6a2b";
+      const data = matchSeries(d.matches, n);
       return {
         label: d.profile.nickname,
+        matchCount: Math.min(d.matches.length, n),
         borderColor: color,
-        backgroundColor: color,
-        pointRadius: n > 60 ? 1.8 : 2.6,
+        backgroundColor: color + "15",
+        fill: multiple ? false : "start",
+        pointRadius: data.length === 1 ? 3 : 0,
+        pointBackgroundColor: color,
+        pointHoverBackgroundColor: "#15171d",
+        pointHoverBorderColor: color,
+        pointHoverBorderWidth: 2,
+        pointHoverRadius: 4,
         borderWidth: 2,
-        spanGaps: false,
-        pointHoverRadius: 5,
-        pointHitRadius: 8,
-        tension: 0.12,
-        data: list.map((match, k) => ({ x: n - list.length + k + 1, y: num(match.elo), match })),
+        tension: 0.34,
+        cubicInterpolationMode: "monotone",
+        segment: {
+          borderDash: ({ p0, p1 }) => p1.parsed.x - p0.parsed.x > 1 ? [4, 5] : undefined,
+        },
+        data,
       };
     });
-    if (!window.Chart || !sets.some((s) => s.data.some((p) => p.y !== null))) {
+    if (!window.Chart || !sets.some((s) => s.data.length)) {
       canvas.parentElement.innerHTML = '<p class="empty">Kein ELO-Verlauf verfügbar.</p>';
       return;
     }
-    const grid = { color: "#ffffff0d", drawBorder: false };
-    const ticks = { color: "#9ba2b0", maxTicksLimit: 6, font: { size: 11 }, precision: 0 };
+    if (multiple) Chart.Interaction.modes.comparisonColumn = comparisonColumn;
+    let tapped = null;
+    const ticks = { color: "#929baa", maxTicksLimit: 5, font: { size: 10, family: "Inter, sans-serif" }, precision: 0 };
+    const first = Math.min(...sets.map((s) => n - s.matchCount + 1));
     charts.set(
       id,
       new Chart(canvas, {
@@ -345,27 +386,35 @@
           responsive: true,
           maintainAspectRatio: false,
           animation: false,
-          interaction: { mode: "nearest", intersect: true },
-          onClick: (_, points, chart) => {
+          interaction: { mode: multiple ? "comparisonColumn" : "nearest", axis: "x", intersect: false },
+          onHover: (_, points) => { canvas.style.cursor = points.length ? "pointer" : "default"; },
+          onClick: (event, points, chart) => {
             const p = points[0];
             if (!p) return;
             const url = chart.data.datasets[p.datasetIndex].data[p.index]?.match.matchUrl;
+            if (touchInput.matches && tapped !== url) {
+              tapped = url;
+              return;
+            }
+            tapped = null;
             if (safe(url)) window.open(url, "_blank", "noopener,noreferrer");
           },
-          scales: { x: { type: "linear", min: 1, max: n, ticks, grid }, y: { ticks, grid } },
+          scales: {
+            x: { type: "linear", min: Math.min(first, n - 1), max: n, display: false },
+            y: { ticks, grid: { color: "#ffffff0e", drawBorder: false, drawTicks: false } },
+          },
           plugins: {
             legend: { display: false },
             tooltip: {
               displayColors: false,
-              padding: 12,
-              callbacks: {
-                title: ([c]) => c.dataset.label + " · " + date(c.raw.match.date, true),
-                label: (c) => fmt(c.raw.y) + " ELO · Δ " + signed(c.raw.match.eloDiff),
-                afterLabel: (c) => [
-                  c.raw.match.map + " · " + (c.raw.match.result || "–"),
-                  "Match auf FACEIT öffnen",
-                ],
-              },
+              backgroundColor: "rgba(5, 6, 9, .94)",
+              padding: 9,
+              caretPadding: 5,
+              cornerRadius: 6,
+              bodySpacing: 4,
+              footerMarginTop: 6,
+              footerFont: { size: 11, weight: "600" },
+              callbacks: matchTooltip(multiple),
             },
           },
         },
@@ -453,7 +502,7 @@
       const count = together(details, n);
       $("chart-area").innerHTML =
         graph("duel") +
-        `<p class="note">Lücken = keine bestätigte ELO. ${count === null ? "" : `Gemeinsame Matches im selben Team: <b>${count}</b>`}</p>`;
+        `<p class="note">Gestrichelt = fehlende ELO-Werte. ${count === null ? "" : `Gemeinsame Matches im selben Team: <b>${count}</b>`}</p>`;
       draw("duel", details, n);
     } catch {
       if (current === sequence) $("chart-area").innerHTML = retry;
@@ -480,8 +529,9 @@
       ${stat("ADR", fmt(r.adr, 1), fmt(r.kr, 2) + " Kills / Runde")}
       ${stat("Winrate", pct(r.winratePct), fmt(r.wins) + " S · " + fmt(r.losses) + " N")}
       ${stat("Headshots", esc(r.hsPercent) || "–", fmt(r.assists) + " Assists")}</div>
-      <div class="panel"><div class="between"><h3>ELO-Verlauf</h3><small>${matches.filter((m) => num(m.elo) !== null).length} von ${actual} Werten · neuestes rechts</small></div>
-      ${graph("solo")}<p class="note">Lücken = keine bestätigte ELO. Klick auf einen Punkt öffnet das Match.</p></div>
+      <div class="panel trend-panel"><div class="between"><h3>${icon("trend")} ELO-Trend · letzte ${actual} Matches</h3>
+      ${matches.some((m) => !(num(m.elo) > 0)) ? '<small>Gestrichelt = fehlende ELO-Werte</small>' : ""}</div>
+      ${graph("solo")}</div>
       <div class="panel"><div class="between"><h3>${esc(role?.label) || "Spielprofil"}</h3><small>Statistische Einschätzung</small></div>
       <p class="note">${esc(role?.description)}</p><div class="facts">
       ${stat("Konstanz", fmt(s.performanceProfile.consistency, 0, "/100"))}

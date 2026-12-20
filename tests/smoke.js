@@ -134,6 +134,15 @@ function testRenderer() {
 }
 
 function testViewModel() {
+  const series = model.matchSeries([
+    { matchId: "new", elo: "1510" },
+    { matchId: "gap", elo: null },
+    { matchId: "old", elo: 1500 },
+    { matchId: "outside", elo: 1490 },
+  ], 3);
+  assert.deepEqual(series.map(p => [p.x, p.y, p.match.matchId]), [[1, 1500, "old"], [3, 1510, "new"]]);
+  assert.equal(model.matchSeries([{elo: 1000}], 60)[0].x, 60);
+  assert.deepEqual(model.matchSeries([{elo: null}], 100), []);
   const now = 2_000_000_000;
   for (const [elapsed, label] of [
     [0, "gerade eben"],

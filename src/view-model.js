@@ -20,6 +20,13 @@ const DashboardModel = (() => {
     }
     return "gerade eben";
   }
+  function matchSeries(matches, period) {
+    const window = matches.slice(0, period).reverse();
+    // Keep the correct horizontal slot even when a match has no confirmed ELO.
+    return window
+      .map((match, index) => ({ x: period - window.length + index + 1, y: num(match.elo), match }))
+      .filter((point) => point.y > 0);
+  }
   function rowsFor(data, period, range) {
     const baseline = new Map((data.snapshots[range] || []).map((p) => [p.playerId, num(p.elo)]));
     let rank = 0,
@@ -95,6 +102,6 @@ const DashboardModel = (() => {
       average: rows.length ? Math.round(rows.reduce((total, p) => total + p.elo, 0) / rows.length) : null,
     };
   }
-  return { num, rowsFor, sorted, together, summary, relativeTime };
+  return { num, rowsFor, sorted, together, summary, relativeTime, matchSeries };
 })();
 if (typeof module !== "undefined") module.exports = DashboardModel;
