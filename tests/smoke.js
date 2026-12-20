@@ -135,6 +135,21 @@ function testRenderer() {
 
 function testViewModel() {
   const now = 2_000_000_000;
+  for (const [elapsed, label] of [
+    [0, "gerade eben"],
+    [59, "gerade eben"],
+    [60, "vor 1 Minute"],
+    [47 * 60, "vor 47 Minuten"],
+    [3599, "vor 59 Minuten"],
+    [3600, "vor 1 Stunde"],
+    [4 * 3600, "vor 4 Stunden"],
+    [86400, "gestern"],
+    [14 * 86400, "vor 2 Wochen"],
+    [7 * 30 * 86400, "vor 7 Monaten"],
+    [365 * 86400, "letztes Jahr"],
+  ]) assert.equal(model.relativeTime(now - elapsed, now), label);
+  assert.equal(model.relativeTime(null, now), "Keine Aktivität");
+  assert.equal(model.relativeTime(0, now), "Keine Aktivität");
   const make = (id, elo, age, kd) => ({
     id, nickname: id, elo, lastMatchTs: now - age,
     periods: { 30: { kd, last5: ["W", null, "L"] }, 60: { kd: "1.10" } }

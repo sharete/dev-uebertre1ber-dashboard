@@ -1,6 +1,25 @@
 // Shared by dashboard.js and node tests. Input arrays are never sorted in place.
 const DashboardModel = (() => {
   const num = (v) => (v == null || v === "" || !Number.isFinite(+v) ? null : +v);
+  const germanTime = new Intl.RelativeTimeFormat("de", { numeric: "auto" });
+  // Match the production dashboard's elapsed-time thresholds, in seconds.
+  const timeUnits = [
+    [365 * 86400, "year"],
+    [30 * 86400, "month"],
+    [7 * 86400, "week"],
+    [86400, "day"],
+    [3600, "hour"],
+    [60, "minute"],
+  ];
+  function relativeTime(timestamp, now = Date.now() / 1000) {
+    const seconds = num(timestamp);
+    if (!seconds || seconds < 0) return "Keine Aktivität";
+    const elapsed = now - seconds;
+    for (const [duration, unit] of timeUnits) {
+      if (elapsed >= duration) return germanTime.format(-Math.floor(elapsed / duration), unit);
+    }
+    return "gerade eben";
+  }
   function rowsFor(data, period, range) {
     const baseline = new Map((data.snapshots[range] || []).map((p) => [p.playerId, num(p.elo)]));
     let rank = 0,
@@ -76,6 +95,6 @@ const DashboardModel = (() => {
       average: rows.length ? Math.round(rows.reduce((total, p) => total + p.elo, 0) / rows.length) : null,
     };
   }
-  return { num, rowsFor, sorted, together, summary };
+  return { num, rowsFor, sorted, together, summary, relativeTime };
 })();
 if (typeof module !== "undefined") module.exports = DashboardModel;

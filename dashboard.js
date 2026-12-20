@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const data = JSON.parse($("payload").textContent);
-  const { num, sorted, rowsFor, together, summary } = DashboardModel;
+  const { num, sorted, rowsFor, together, summary, relativeTime } = DashboardModel;
   const state = {
     range: "weekly",
     period: 30,
@@ -95,6 +95,22 @@
   const timestamp = Date.parse(data.updatedAt) / 1000;
   $("stamp").textContent = "Stand " + date(timestamp, true);
   $("stamp").title = "Ortszeit Berlin";
+  function lastMatchTime(timestamp) {
+    const seconds = num(timestamp);
+    if (!seconds || seconds < 0) return relativeTime(null);
+    const iso = new Date(seconds * 1000).toISOString();
+    return `<time datetime="${iso}" data-last-match="${seconds}" title="${date(seconds, true)} Uhr (Berlin)">${relativeTime(seconds)}</time>`;
+  }
+  function refreshMatchTimes() {
+    if (document.hidden || state.page !== "ranking") return;
+    const now = Date.now() / 1000;
+    $("rows").querySelectorAll("time[data-last-match]").forEach((time) => {
+      const label = relativeTime(time.dataset.lastMatch, now);
+      if (time.textContent !== label) time.textContent = label;
+    });
+  }
+  setInterval(refreshMatchTimes, 60_000);
+  document.addEventListener("visibilitychange", refreshMatchTimes);
   const avatar = (p) => {
     const hue = Array.from(p.nickname || "?").reduce((n, c) => n + c.charCodeAt(0) * 29, 0) % 360;
     return `<span class="avatar" style="--h:${hue}" aria-hidden="true">${esc((p.nickname || "?").replace(/[-_]/g, "").slice(0, 2).toUpperCase())}${safe(p.avatar) ? `<img src="${safe(p.avatar)}" alt="" loading="lazy">` : ""}</span>`;
@@ -158,7 +174,7 @@
       case "adr":
         return "ADR " + fmt(p.adr, 1);
       case "lastMatchTs":
-        return date(p.lastMatchTs);
+        return lastMatchTime(p.lastMatchTs);
       case "level":
         return "Level " + fmt(p.level);
       case "winrate":
@@ -195,7 +211,7 @@
           kd: fmt(p.kd, 2),
           adr: fmt(p.adr, 1),
           form: form(p.last5),
-          lastMatchTs: `<time title="${date(p.lastMatchTs, true)}">${date(p.lastMatchTs)}</time>`,
+          lastMatchTs: lastMatchTime(p.lastMatchTs),
         };
         return `<tr data-row="${p.id}"><td><span class="rank r${p.rank}">${p.rank}</span></td>${cols.map((key) => `<td class="c-${key}">${cells[key]}</td>`).join("")}
         <td>${compareButton(p)}</td><td>${icon("right")}</td></tr>`;
