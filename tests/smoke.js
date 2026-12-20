@@ -134,6 +134,22 @@ function testRenderer() {
 }
 
 function testViewModel() {
+  const maps = [
+    { map: "Dust 2", winrate: 17 },
+    { map: "Unknown", winrate: 80 },
+    { map: "Cache", winrate: null },
+    { map: "Nuke", winrate: 100 },
+    { map: "Inferno", winrate: 0 },
+  ];
+  assert.deepEqual(model.radarMaps(maps), [maps[0], maps[3], maps[4]]);
+  for (const count of [3, 6, 9]) {
+    for (let i = 0; i < count; i++) {
+      const angle = 2 * Math.PI * i / count;
+      assert.equal(model.radarIndex(Math.sin(angle), -Math.cos(angle), count), i);
+    }
+  }
+  assert.equal(model.radarIndex(-2, -10, 6), 0);
+  assert.equal(model.radarIndex(2, -10, 6), 0);
   const series = model.matchSeries([
     { matchId: "new", elo: "1510" },
     { matchId: "gap", elo: null },

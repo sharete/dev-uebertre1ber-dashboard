@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const data = JSON.parse($("payload").textContent);
-  const { num, sorted, rowsFor, together, summary, relativeTime, matchSeries } = DashboardModel;
+  const { num, sorted, rowsFor, together, summary, relativeTime, matchSeries, radarMaps, radarIndex } = DashboardModel;
   const state = {
     range: "weekly",
     period: 30,
@@ -341,6 +341,10 @@
     charts.get(id)?.destroy();
     charts.delete(id);
   }
+  function destroyProfileCharts() {
+    destroy("solo");
+    destroy("map-radar");
+  }
   function draw(id, details, n) {
     destroy(id);
     const canvas = $(id);
@@ -584,6 +588,80 @@
       ],
     );
   }
+  function mapSector(chart, event) {
+    const { xCenter, yCenter } = chart.scales.r;
+    const points = chart.getDatasetMeta(0).data;
+    const dx = event.x - xCenter, dy = event.y - yCenter;
+    const index = dx || dy ? radarIndex(dx, dy, points.length) : chart.data.datasets[0].data.indexOf(0);
+    return index < 0 ? [] : [{ element: points[index], datasetIndex: 0, index }];
+  }
+  function drawMapRadar(maps) {
+    const canvas = $("map-radar");
+    if (!canvas) return;
+    Chart.Interaction.modes.mapSector = mapSector;
+    const blue = "#69a9ff";
+    const grid = "rgba(255,255,255,.065)";
+    charts.set(canvas.id, new Chart(canvas, {
+      type: "radar",
+      data: {
+        labels: maps.map((m) => m.map),
+        datasets: [{
+          label: "Winrate",
+          data: maps.map((m) => Number(m.winrate)),
+          borderColor: blue,
+          backgroundColor: "rgba(105,169,255,.12)",
+          fill: true,
+          borderWidth: 2,
+          pointBackgroundColor: blue,
+          pointRadius: 2.5,
+          pointHoverRadius: 4,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { mode: "mapSector", intersect: false },
+        scales: {
+          r: {
+            min: 0, max: 100,
+            ticks: { display: false, stepSize: 10 },
+            grid: { color: grid },
+            angleLines: { color: grid },
+            pointLabels: { color: "#a0a8b7", padding: 8, font: { size: 11, family: "Inter, sans-serif" } },
+          },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            displayColors: false,
+            backgroundColor: "rgba(5,6,9,.94)",
+            padding: 9,
+            callbacks: {
+              title: ([item]) => maps[item.dataIndex].map,
+              label: ({ dataIndex }) => {
+                const m = maps[dataIndex];
+                return `${pct(m.winrate)} Winrate · ${fmt(m.wins)} S · ${fmt(m.losses)} N`;
+              },
+            },
+          },
+        },
+      },
+    }));
+  }
+  function mapsView(maps, radar) {
+    const stats = mapsTable(maps);
+    if (!window.Chart || radar.length < 3) {
+      const reason = window.Chart ? "Das Diagramm benötigt Ergebnisse auf mindestens drei Maps." : "Diagramm nicht verfügbar.";
+      return `<p class="note">${reason}</p>${stats}`;
+    }
+    return `<div class="map-layout">
+      <section class="panel radar-panel">
+        <div class="between"><h3>${icon("layers")} Winrate je Map</h3><small>0–100 %</small></div>
+        <div class="map-radar-wrap"><canvas id="map-radar" role="img" aria-label="Winrate je Map in Prozent. Alle Werte stehen in der Tabelle."></canvas></div>
+      </section>
+      ${stats}</div>`;
+  }
   function mapsTable(maps) {
     const cols = {
       map: "Map",
@@ -651,8 +729,9 @@
     return `<div class="highlights">${bestMap ? stat("Beste Map", esc(bestMap.map), pct(bestMap.winrate) + " · " + bestMap.matches + " Matches") : ""}${cards}</div>`;
   }
   function drawProfile() {
-    destroy("solo");
+    destroyProfileCharts();
     const s = detail.periods[period],
+      radar = tab === "maps" ? radarMaps(s.mapPerformance) : [],
       list = detail.matches.slice(0, period);
     $("tabs").innerHTML = Object.entries(tabs)
       .map(([key, title]) => `<button data-tab="${key}" aria-pressed="${key === tab}">${title}</button>`)
@@ -663,11 +742,12 @@
       {
         overview: () => overview(s, list),
         matches: () => matchesTable(list),
-        maps: () => mapsTable(s.mapPerformance),
+        maps: () => mapsView(s.mapPerformance, radar),
         mates: () => teammates(s.teammates),
         highlights: () => highlights(s, list),
       }[tab]();
     if (tab === "overview") draw("solo", [detail], period);
+    if (tab === "maps") drawMapRadar(radar);
     $("detail").scrollTop = 0;
   }
   async function openProfile(id) {
@@ -685,7 +765,7 @@
     $("identity").dataset.id = id;
     $("tabs").innerHTML = "";
     $("detail").innerHTML = '<p class="empty">Matchdaten laden …</p>';
-    destroy("solo");
+    destroyProfileCharts();
     if (!dialog.open) dialog.showModal();
     try {
       const result = await load(p);
@@ -738,7 +818,7 @@
   window.addEventListener("hashchange", navigate);
   $("profile").onclose = () => {
     profileSeq++;
-    destroy("solo");
+    destroyProfileCharts();
   };
   document.addEventListener("click", (event) => {
     const t = event.target;
@@ -806,7 +886,12 @@
       mapDir = mapSort === d.map && mapDir === "desc" ? "asc" : "desc";
       mapSort = d.map;
     } else return;
-    drawProfile();
+    if (d.map) {
+      const scroller = b.closest(".scroll");
+      const left = scroller.scrollLeft;
+      scroller.outerHTML = mapsTable(detail.periods[period].mapPerformance);
+      $("detail").querySelector(".scroll").scrollLeft = left;
+    } else drawProfile();
     $("profile")
       .querySelector(`[${attr}="${b.getAttribute(attr)}"]`)
       ?.focus({ preventScroll: true });

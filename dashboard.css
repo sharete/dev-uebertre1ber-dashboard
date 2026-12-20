@@ -948,7 +948,7 @@ dd {
   height: 190px;
   margin: 16px 0 0;
 }
-.trend-panel h3 {
+:is(.trend-panel, .radar-panel) h3 {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -958,12 +958,40 @@ dd {
   letter-spacing: 0.065em;
   text-transform: uppercase;
 }
-.trend-panel .icon {
+:is(.trend-panel, .radar-panel) .icon {
   width: 15px;
   height: 15px;
 }
-.trend-panel small {
+:is(.trend-panel, .radar-panel) small {
   font-size: 11px;
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
+  gap: 14px;
+}
+.map-layout table {
+  height: 100%;
+}
+#detail .radar-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  margin-bottom: 0;
+  padding: 18px 16px;
+}
+.radar-panel .icon {
+  color: #69a9ff;
+}
+.map-radar-wrap {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  max-width: 400px;
+  margin: 16px auto 0;
+}
+#map-radar {
+  position: absolute;
+  inset: 0;
 }
 .note {
   line-height: 1.6;
@@ -997,7 +1025,8 @@ dd {
 #detail .facts article strong {
   font-size: 16px;
 }
-#detail > .scroll {
+#detail > .scroll,
+.map-layout > .scroll {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1094,6 +1123,12 @@ dd {
   }
 }
 @media (max-width: 960px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-radar-wrap {
+    min-height: clamp(210px, 68vw, 280px);
+  }
   .c-level {
     display: none;
   }

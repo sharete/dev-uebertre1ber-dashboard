@@ -48,6 +48,17 @@ const DashboardModel = (() => {
         };
       });
   }
+  function radarMaps(maps) {
+    return maps.filter(({ map, winrate }) => {
+      const rate = num(winrate);
+      return map && map !== "Unknown" && rate !== null && rate >= 0 && rate <= 100;
+    });
+  }
+  // Radar axes run clockwise from the top. Even overlapping 0% points have distinct sectors.
+  function radarIndex(dx, dy, count) {
+    const turns = Math.atan2(dx, -dy) / (2 * Math.PI);
+    return (Math.round(turns * count) + count) % count;
+  }
   function sorted(rows, key, order) {
     return [...rows].sort((a, b) => {
       let d;
@@ -102,6 +113,6 @@ const DashboardModel = (() => {
       average: rows.length ? Math.round(rows.reduce((total, p) => total + p.elo, 0) / rows.length) : null,
     };
   }
-  return { num, rowsFor, sorted, together, summary, relativeTime, matchSeries };
+  return { num, rowsFor, sorted, together, summary, relativeTime, matchSeries, radarMaps, radarIndex };
 })();
 if (typeof module !== "undefined") module.exports = DashboardModel;
