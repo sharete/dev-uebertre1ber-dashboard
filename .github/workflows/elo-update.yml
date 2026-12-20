@@ -44,6 +44,13 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
 
+      - name: Geprüfte ELO-Lücken einmalig ergänzen
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[seed-elo]')
+        run: |
+          curl -fsSL --max-time 40 --retry 2 -o "$RUNNER_TEMP/ratings.json" https://raw.githubusercontent.com/sharete/uebertre1ber-dashboard/64c01219a4477dc91e019d64f4217e09ce33620c/data/history-cache.json
+          test "$(git hash-object "$RUNNER_TEMP/ratings.json")" = ffb77d8b7623f3afd4092030fdd2a5b51fba5a88
+          node src/seed-history.js "$RUNNER_TEMP/ratings.json"
+
       - name: Dashboard aktualisieren
         env:
           FACEIT_API_KEY: ${{ secrets.FACEIT_API_KEY }}
