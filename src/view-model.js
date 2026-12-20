@@ -1,0 +1,81 @@
+// Shared by dashboard.js and node tests. Input arrays are never sorted in place.
+const DashboardModel = (() => {
+  const num = (v) => (v == null || v === "" || !Number.isFinite(+v) ? null : +v);
+  function rowsFor(data, period, range) {
+    const baseline = new Map((data.snapshots[range] || []).map((p) => [p.playerId, num(p.elo)]));
+    let rank = 0,
+      last;
+    return [...data.players]
+      .sort((a, b) => b.elo - a.elo || a.nickname.localeCompare(b.nickname, "de"))
+      .map((p, i) => {
+        if (p.elo !== last) rank = i + 1;
+        last = p.elo;
+        const start = baseline.get(p.id),
+          stats = p.periods[period] || {};
+        const form = (stats.last5 || []).filter((r) => r === "W" || r === "L");
+        return {
+          ...p,
+          ...stats,
+          rank,
+          diff: start > 0 ? p.elo - start : null,
+          form: form.length ? form.filter((r) => r === "W").length / form.length : null,
+        };
+      });
+  }
+  function sorted(rows, key, order) {
+    return [...rows].sort((a, b) => {
+      let d;
+      if (key === "nickname") d = a.nickname.localeCompare(b.nickname, "de", { sensitivity: "base" });
+      else {
+        const first = num(a[key]),
+          second = num(b[key]);
+        if (first === null || second === null) return (first === null) - (second === null) || a.rank - b.rank;
+        d = first - second;
+      }
+      return (order === "asc" ? d : -d) || a.rank - b.rank;
+    });
+  }
+  function together(details, n) {
+    if (details.length < 2) return null;
+    // The two teams in the archived CS2 matches have opposite results.
+    // For current exports use the explicit teammate roster instead.
+    if (details.every((d) => d.version === 1)) {
+      const outcomes = details.map(
+        (d) =>
+          new Map(
+            d.matches
+              .slice(0, n)
+              .filter((m) => m.matchId && ["W", "L"].includes(m.result))
+              .map((m) => [m.matchId, m.result]),
+          ),
+      );
+      return [...outcomes[0]].filter(([id, result]) => outcomes.every((map) => map.get(id) === result)).length;
+    }
+    const ids = details.map((d) => d.profile.id);
+    const sets = details.map(
+      (d) =>
+        new Set(
+          d.matches
+            .slice(0, n)
+            .filter((m) => m.matchId && ids.every((id) => id === d.profile.id || m.teammateIds?.includes(id)))
+            .map((m) => m.matchId),
+        ),
+    );
+    return [...sets[0]].filter((id) => sets.every((s) => s.has(id))).length;
+  }
+  function summary(rows, timestamp) {
+    const gain = Math.max(0, ...rows.map((p) => p.diff ?? 0));
+    const active = rows.filter(
+      (p) => p.lastMatchTs > 0 && timestamp >= p.lastMatchTs && timestamp - p.lastMatchTs <= 604800,
+    ).length;
+    return {
+      gain,
+      active,
+      leaders: rows.filter((p) => p.rank === 1),
+      movers: gain ? rows.filter((p) => p.diff === gain) : [],
+      average: rows.length ? Math.round(rows.reduce((total, p) => total + p.elo, 0) / rows.length) : null,
+    };
+  }
+  return { num, rowsFor, sorted, together, summary };
+})();
+if (typeof module !== "undefined") module.exports = DashboardModel;

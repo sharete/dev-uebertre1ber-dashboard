@@ -31,6 +31,9 @@ jobs:
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
+        with:
+          # A queued run must include data committed by the preceding run.
+          ref: ${{ github.ref }}
 
       - name: Node.js einrichten
         uses: actions/setup-node@v4
@@ -54,9 +57,7 @@ jobs:
         run: |
           git config user.name "faceit-bot"
           git config user.email "faceit-bot@localhost"
-          git add index.html
-          git add data/*.json || echo "Keine JSON-Dateien zum Hinzufügen"
-          git add data/players/*.json || echo "Keine Spielerdateien zum Hinzufügen"
+          git add -- index.html 'data/*.json'
           git diff --cached --quiet && exit 0
           git commit -m "chore: FACEIT-Daten aktualisieren ($(date -u +'%Y-%m-%d %H:%M UTC'))"
           git push

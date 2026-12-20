@@ -3,271 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141619">
+  <meta name="theme-color" content="#0c0e12">
   <meta name="color-scheme" content="dark">
-  <title>Uebertre1ber — FACEIT-Dashboard</title>
-  <meta name="description" content="Ranking, Form, Spielprofile und Match-Analysen der Uebertre1ber-Crew.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Uebertre1ber — FACEIT-Dashboard">
-  <meta property="og:description" content="ELO, Form und Match-Statistiken im Vergleich.">
+  <title>Uebertre1ber · FACEIT Team-Ranking</title>
+  <meta name="description" content="Das CS2-Ranking der Uebertre1ber. ELO, Form, Matchverläufe und Bestwerte im Teamvergleich.">
+  <meta property="og:title" content="Uebertre1ber · FACEIT Team-Ranking">
   <meta property="og:image" content="https://sharete.github.io/dev-uebertre1ber-dashboard/og.png">
-  <meta property="og:image:alt" content="Uebertre1ber FACEIT-Statistiken">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Uebertre1ber — FACEIT-Dashboard">
-  <meta name="twitter:description" content="FACEIT-Statistiken der Uebertre1ber-Crew.">
-  <meta name="twitter:image" content="https://sharete.github.io/dev-uebertre1ber-dashboard/og.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="icons/mark.svg">
+  <link rel="preload" href="vendor/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="dashboard.css?v={{version}}">
   <script src="vendor/chart.min.js" defer></script>
-  <link rel="stylesheet" href="tailwind.generated.css">
-  <link rel="stylesheet" href="dashboard.css?v=<!-- INSERT_ASSET_VERSION -->">
+  <script src="src/map_utils.js?v={{version}}" defer></script>
+  <script src="src/stats.js?v={{version}}" defer></script>
+  <script src="src/view-model.js?v={{version}}" defer></script>
+  <script src="dashboard.js?v={{version}}" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#leaderboard">Zum Ranking springen</a>
-
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="workspace-brand" href="#top" aria-label="Uebertre1ber Startseite">
-        <span class="brand-symbol" aria-hidden="true">U1</span>
-        <span class="brand-copy"><strong>Uebertre1ber</strong><small>Team Dashboard</small></span>
-      </a>
-      <p class="nav-label">TEAM-STATISTIKEN</p>
-      <nav class="primary-nav" aria-label="Hauptnavigation">
-        <a href="#top" aria-current="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Übersicht</span></a>
-        <a href="#leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 4a5 5 0 0 1 2 4v2"/></svg><span>Spieler</span></a>
-        <a href="#standouts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4"/></svg><span>Bestwerte</span></a>
-        <a href="#elo-vergleich"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 15l4-5 4 3 5-8"/></svg><span>Vergleich</span></a>
+  <a class="skip" href="#main">Zum Inhalt</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="#ranking"><img width="40" height="36" src="icons/mark.svg" alt="">UEBERTRE<span>1</span>BER</a>
+      <nav aria-label="Hauptmenü">
+        <a href="#ranking"><i data-icon="ranking"></i>Ranking</a>
+        <a href="#vergleich"><i data-icon="compare"></i>Vergleich<b id="nav-count" hidden></b></a>
+        <a href="#bestwerte"><i data-icon="cup"></i>Bestwerte</a>
       </nav>
-      <div class="rail-bottom">
-        <div class="game-label"><b>CS2</b><span>Counter-Strike 2</span></div>
-        <p>Statistiken von FACEIT</p>
-      </div>
+      <div class="stamp"><i data-icon="clock"></i><time id="stamp">{{updated}}</time></div>
     </div>
   </header>
-
-  <main id="top">
-    <div class="shell workspace-topbar">
-      <div class="workspace-path"><span>Uebertre1ber</span><span aria-hidden="true">/</span><strong>Team Dashboard</strong></div>
-      <div class="header-status">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>Zuletzt aktualisiert</span>
-        <time><!-- INSERT_LAST_UPDATED --></time>
+  <main class="wrap" id="main">
+    <div class="title-line">
+      <div class="page-title"><h1 id="page-title">Team-Ranking</h1><span id="count"></span></div>
+      <div class="range" id="range" role="group" aria-label="ELO seit Beginn des Kalenderzeitraums">
+        <button data-range="daily">Heute</button><button data-range="weekly" aria-pressed="true">Woche</button><button data-range="monthly">Monat</button><button data-range="yearly">Jahr</button>
       </div>
     </div>
-    <section class="shell command-bar first-section" aria-labelledby="dashboard-title">
-      <div class="command-copy">
-        <p class="kicker">UEBERTRE1BER / FACEIT</p>
-        <h1 id="dashboard-title">Teamübersicht</h1>
-        <div class="team-meta">
-          <span><!-- INSERT_PLAYER_COUNT --> Spieler</span>
-          <span>Counter-Strike 2</span>
-        </div>
+    <noscript><h2>ELO-Rangliste</h2><ol>{{fallback}}</ol>Für die interaktiven Auswertungen bitte JavaScript aktivieren.</noscript>
+    <section id="ranking" aria-label="Rangliste">
+      <div id="leaders"></div>
+      <div class="tools">
+        <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="Spieler suchen" placeholder="Spieler suchen" autocomplete="off"><kbd>/</kbd></label>
+        <div id="period-home"></div>
+        <label class="control sort"><i data-icon="sort"></i><select id="sort" aria-label="Sortierung"></select><i data-icon="down"></i></label>
+        <a class="accent" href="#vergleich" id="compare-link" aria-label="Spieler vergleichen"><i data-icon="compare"></i><span>Spieler vergleichen</span></a>
       </div>
-      <a class="overview-tag" href="#elo-vergleich">Spieler vergleichen <span aria-hidden="true">↗</span></a>
-    </section>
-
-    <section class="shell squad-pulse" aria-label="Teamübersicht">
-      <article class="pulse-card pulse-primary">
-        <span>Ø ELO</span>
-        <strong id="crew-average">—</strong>
-        <small>Durchschnitt aller Spieler</small>
-      </article>
-      <article class="pulse-card">
-        <span>Aktiv · letzte 7 Tage</span>
-        <strong><b id="squad-active-count">0</b>/<b><!-- INSERT_PLAYER_COUNT --></b></strong>
-        <small>Mindestens ein Match gespielt</small>
-      </article>
-
-      <article class="pulse-card">
-        <span>Bester ELO-Trend</span>
-        <strong id="squad-top-mover">—</strong>
-        <small id="squad-top-mover-diff">±0 ELO im Zeitraum</small>
-      </article>
-    </section>
-
-    <section class="shell leaderboard-section" id="leaderboard" aria-labelledby="leaderboard-title">
-      <div class="section-heading leaderboard-heading">
-        <div>
-          <h2 id="leaderboard-title">Ranking</h2>
-        </div>
-        <p>Spieler öffnen für die vollständige Analyse.</p>
-      </div>
-
-      <div class="toolbar" aria-label="Ranking filtern">
-        <label class="search-control">
-          <span class="search-icon" aria-hidden="true"></span>
-          <span class="sr-only">Spieler suchen</span>
-          <input id="searchInput" type="search" placeholder="Spieler suchen …" autocomplete="off">
-          <kbd>Ctrl K</kbd>
-        </label>
-        <div class="toolbar-actions">
-          <label class="sort-control">
-            <span>Sortieren nach</span>
-            <select id="formSort" aria-label="Leaderboard sortieren">
-              <option value="elo">ELO</option>
-              <option value="diff">ELO-Trend</option>
-              <option value="form">Form · letzte 5</option>
-              <option value="winrate">Winrate</option>
-              <option value="kd">K/D</option>
-              <option value="adr">ADR</option>
-              <option value="consistency">Konstanz</option>
-            </select>
-          </label>
-
-        </div>
-      </div>
-
-      <div class="ranking-options">
-        <details class="filter-disclosure" id="ranking-filters">
-          <summary>Zeiträume <span id="filter-context">ELO: Heute · 30 Matches</span></summary>
-          <div class="filter-content">
-            <div class="filter-range"><span>ELO-Veränderung</span>          <div class="range-control" role="group" aria-label="Zeitraum für ELO-Veränderung">
-            <button class="time-filter active" type="button" data-val="daily" aria-pressed="true">Heute</button>
-            <button class="time-filter" type="button" data-val="weekly" aria-pressed="false">Woche</button>
-            <button class="time-filter" type="button" data-val="monthly" aria-pressed="false">Monat</button>
-            <button class="time-filter" type="button" data-val="yearly" aria-pressed="false">Jahr</button>
-          </div></div>
-      <div class="analysis-selector">
-        <div>
-          <span>Ausgewertete Matches</span>
-          <strong id="analysis-period-copy">Letzte 30 Matches</strong>
-          <small>Gilt für Spielerwerte und Bestwerte</small>
-        </div>
-        <div class="analysis-period-control" role="group" aria-label="Anzahl der analysierten Matches">
-          <button class="analysis-period active" type="button" data-analysis-period="30" aria-pressed="true">30</button>
-          <button class="analysis-period" type="button" data-analysis-period="60" aria-pressed="false">60</button>
-          <button class="analysis-period" type="button" data-analysis-period="100" aria-pressed="false">100</button>
-        </div>
-      </div>
-            <div class="team-form-detail">      <article class="pulse-card">
-        <span>Spieler in guter Form</span>
-        <strong id="squad-positive-form">0</strong>
-        <small>mindestens 3 Siege aus 5</small>
-      </article></div>
-          </div>
-        </details>
-        <button type="button" class="disclosure-button" id="metrics-toggle" aria-expanded="false" aria-controls="playerTableBody">Mehr Kennzahlen</button>
-      </div>
-      <div class="insights-summary">
-      <div class="insights-strip" id="global-insights" aria-label="Aktuelle Trends"></div>
-        <button type="button" class="disclosure-button" id="insights-toggle" aria-expanded="false" aria-controls="global-insights" hidden>Weitere Trends</button>
-      </div>
-
-      <div class="table-shell">
-        <div class="ranking-columns" aria-hidden="true"><span>#</span><span>Spieler</span><span>ELO</span><span>Form · letzte 5</span><span></span></div>
-        <div class="table-scroll">
-          <table class="ranking-table">
-            <thead class="sr-only">
-              <tr>
-                <th><button type="button" data-sort="nickname">Spieler</button></th>
-                <th><button type="button" data-sort="elo">ELO</button></th>
-                <th><button type="button" data-sort="diff">Trend</button></th>
-                <th><button type="button" data-sort="level">Level</button></th>
-                <th><button type="button" data-sort="winrate">Winrate</button></th>
-                <th><button type="button" data-sort="matches">Matches</button></th>
-                <th><button type="button" data-sort="last">Letztes Match</button></th>
-              </tr>
-            </thead>
-            <tbody id="playerTableBody"><!-- INSERT_ELO_TABLE_HERE --></tbody>
-          </table>
-          <div class="empty-state" id="emptyState" hidden>
-            <span>Keine Treffer</span>
-            <p>Versuche einen anderen Spielernamen.</p>
-          </div>
-        </div>
-        <div class="table-footer">
-          <p><span class="live-dot" aria-hidden="true"></span> Datenstand <time><!-- INSERT_LAST_UPDATED --></time></p>
-          <p><span id="visible-player-count"><!-- INSERT_PLAYER_COUNT --></span> Spieler angezeigt</p>
-        </div>
+      <div class="panel board">
+        <table class="ranking" aria-label="Spieler nach ELO-Rang">
+          <thead id="heading"></thead><tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>Keine Spieler gefunden. <button data-clear>Suche löschen</button></div>
+        <div class="table-foot"><span id="result-count" role="status"></span><span>Form · neuestes Match links</span></div>
       </div>
     </section>
-
-    <section class="shell awards-section" id="standouts" aria-labelledby="awards-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="awards-title">Bestwerte <span>(letzte 30 Matches)</span></h2>
-        </div>
-        <p>Die stärksten messbaren Leistungen innerhalb des gewählten Zeitraums.</p>
+    <div class="tools subtools" id="subtools" hidden>
+      <p id="subtitle"></p>
+      <div id="period-away"></div>
+    </div>
+    <section id="vergleich" aria-label="Spielervergleich" hidden>
+      <div class="panel selection">
+        <div class="between"><h2>Spieler auswählen <small id="selection-count"></small></h2><button class="link" data-reset>Auswahl löschen</button></div>
+        <div id="chips"></div>
       </div>
-      <div id="awards-grid"><!-- INSERT_AWARDS_SECTION --></div>
-      <button type="button" class="disclosure-button" id="awards-toggle" aria-expanded="false" aria-controls="awards-grid">Alle Auszeichnungen anzeigen</button>
+      <div id="comparison" aria-live="polite"></div>
     </section>
-
-    <section class="comparison-section" id="elo-vergleich" aria-labelledby="comparison-title">
-      <div class="comparison-grid" aria-hidden="true"></div>
-      <details class="shell comparison-disclosure" id="comparison-disclosure">
-        <summary><span>Spieler vergleichen</span><small>ELO-Verlauf und Leistungswerte</small></summary>
-        <div class="comparison-content">
-        <div class="section-heading comparison-heading">
-          <div>
-            <h2 id="comparison-title">ELO vergleichen <span class="sr-only">ELO-Verlauf vergleichen</span></h2>
-          </div>
-          <p>Bis zu fünf Spieler auswählen und ELO, Form, K/D und gemeinsame Matches vergleichen.</p>
-        </div>
-        <div id="comparison-chips" class="comparison-chips" aria-label="Spieler für Vergleich auswählen"></div>
-        <div class="chart-panel">
-          <div class="chart-meta">
-            <span>ELO / MATCH-VERLAUF</span>
-            <span id="comparison-period-label">Letzte 30 Matches</span>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="comparison-chart" aria-label="Vergleich der ELO-Verläufe" role="img"></canvas>
-            <div class="chart-fallback" id="chartFallback" hidden></div>
-          </div>
-        </div>
-        <div class="comparison-metrics" id="comparison-metrics" aria-live="polite"></div>
-        <p class="last-update">Zuletzt aktualisiert: <time><!-- INSERT_LAST_UPDATED --></time></p>
-        </div>
-      </details>
+    <section id="bestwerte" aria-label="Auszeichnungen" hidden>
+      <div id="awards"></div>
     </section>
+    <label class="control" id="period-box"><i data-icon="layers"></i>
+      <select id="period" aria-label="Ausgewertete Matches">
+        <option value="30">Letzte 30 Matches</option><option value="60">Letzte 60 Matches</option><option value="100">Letzte 100 Matches</option>
+      </select><i data-icon="down"></i>
+    </label>
   </main>
-
-  <div class="player-deep-dive" id="playerDeepDive" hidden>
-    <button class="deep-dive-backdrop" type="button" data-deep-close aria-label="Analyse schließen"></button>
-    <section class="deep-dive-panel" role="dialog" aria-modal="true" aria-labelledby="deepDiveName">
-      <header class="deep-dive-header">
-        <div class="deep-dive-player">
-          <span class="deep-dive-avatar" id="deepDiveAvatar"></span>
-          <div>
-            <span class="deep-dive-country" id="deepDiveCountry"></span>
-            <h2 id="deepDiveName">Spieler-Analyse</h2>
-            <div class="deep-dive-meta" id="deepDiveMeta"></div>
-          </div>
-        </div>
-        <div class="deep-dive-actions">
-          <div class="deep-dive-periods" role="group" aria-label="Ausgewertete Matches im Spielerprofil">
-            <button type="button" data-deep-period="30">30</button>
-            <button type="button" data-deep-period="60">60</button>
-            <button type="button" data-deep-period="100">100</button>
-          </div>
-          <a id="deepDiveFaceit" href="#" target="_blank" rel="noopener noreferrer">FACEIT ↗</a>
-          <button class="deep-dive-close" type="button" data-deep-close aria-label="Analyse schließen">×</button>
-        </div>
-      </header>
-      <nav class="deep-dive-tabs" role="tablist" aria-label="Spielerbereiche">
-        <button type="button" role="tab" data-deep-tab="overview" aria-selected="true">Übersicht</button>
-        <button type="button" role="tab" data-deep-tab="matches" aria-selected="false">Matches</button>
-        <button type="button" role="tab" data-deep-tab="maps" aria-selected="false">Maps</button>
-        <button type="button" role="tab" data-deep-tab="teammates" aria-selected="false">Mitspieler</button>
-        <button type="button" role="tab" data-deep-tab="highlights" aria-selected="false">Highlights</button>
-      </nav>
-      <div class="deep-dive-content" id="deepDiveContent" tabindex="-1">
-        <div class="deep-dive-loading"><span></span><p>Spielerdaten werden geladen …</p></div>
-      </div>
-    </section>
-  </div>
-
-  <footer class="site-footer">
-    <div class="shell footer-inner">
-      <p>FACEIT-Statistiken · automatisch aktualisiert</p>
-      <span class="footer-credit">Dashboard by <a href="https://www.faceit.com/de/players/sha-" target="_blank" rel="noopener noreferrer">sha</a></span>
-    </div>
-  </footer>
-
-  <script>window.ELO_DATA = null;</script>
-  <!-- INSERT_HISTORY_DATA -->
-  <!-- INSERT_COMPARISON_DATA -->
-  <script src="dashboard.js?v=<!-- INSERT_ASSET_VERSION -->" defer></script>
+  <footer class="wrap"><span>Counter-Strike 2 &nbsp; / &nbsp; FACEIT</span><button data-info><i data-icon="info"></i>Wie wird gerechnet?</button><span>Dashboard by <a target="_blank" rel="noopener noreferrer" href="https://www.faceit.com/de/players/sha-">sha</a></span></footer>
+  <dialog id="profile" aria-labelledby="profile-title">
+    <header class="dialog-head">
+      <div id="identity"></div><button class="close" data-close aria-label="Schließen"><i data-icon="close"></i></button>
+    </header>
+    <div class="tabs" id="tabs"></div>
+    <div id="detail"></div>
+  </dialog>
+  <dialog id="info" aria-labelledby="info-title">
+    <div class="between"><h2 id="info-title">So liest du das Ranking</h2><button class="close" data-close aria-label="Schließen"><i data-icon="close"></i></button></div>
+    <dl>
+      <dt>ELO und Trend</dt><dd>Die Platzierung folgt dem ELO-Stand. Bei Gleichstand teilen sich Spieler den Rang. Der Trend vergleicht den Stand mit dem Beginn des gewählten Tages, der Woche ab Montag, des Monats oder des Jahres in Berlin. Maßgeblich ist der angezeigte Datenstand. Ein Strich bedeutet, dass ein Wert fehlt.</dd>
+      <dt>Form und Winrate</dt><dd>Die letzten fünf Spiele stehen von neu nach alt. W = Sieg, L = Niederlage. Die Winrate zählt Siege unter den bekannten Ergebnissen der letzten 30, 60 oder 100 Matches. Das Fenster gilt auch für K/D, ADR, Profile und Bestwerte. Bei kürzerer Historie zählen die verfügbaren Spiele. Der Score übernimmt die Teamreihenfolge von FACEIT. W oder L zeigt das persönliche Ergebnis.</dd>
+      <dt>Leistung</dt><dd>K/D ist die Summe der Kills geteilt durch die Summe der Tode. ADR ist der durchschnittliche Schaden pro Runde. Konstanz ist ein eigener Wert bis 100 aus der Schwankung der Leistung. Die Rollen sind statistische Einschätzungen der Spielweise.</dd>
+      <dt>Vergleich</dt><dd>Die Kurven enden jeweils beim letzten Spiel. Gleiche Positionen bedeuten gleich viele Spiele zurück, nicht dasselbe Datum. Lücken markieren fehlende ELO. Gemeinsame Spiele zählen nur, wenn alle ausgewählten Spieler im selben Team waren und das Match in allen gewählten Fenstern enthalten ist.</dd>
+    </dl>
+  </dialog>
+  <p id="notice" role="status"></p>
+  <script id="payload" type="application/json">{{payload}}</script>
 </body>
 </html>
