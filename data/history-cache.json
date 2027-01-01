@@ -10386,55 +10386,6 @@
   "336c5c35-534c-488d-b786-31ad68c83e9e": [
     {
       "_id": {
-        "matchId": "69753172ecacb79a9b60a126",
-        "playerId": "336c5c35-534c-488d-b786-31ad68c83e9e"
-      },
-      "created_at": 1769288050903,
-      "updated_at": 1769288143312,
-      "i10": "0",
-      "i13": "10",
-      "i15": "0",
-      "i14": "1",
-      "i16": "0",
-      "nickname": "SaN",
-      "playerId": "336c5c35-534c-488d-b786-31ad68c83e9e",
-      "i40": "3",
-      "i20": "1726",
-      "i6": "16",
-      "i7": "2",
-      "i8": "16",
-      "i9": "2",
-      "c10": "86.3",
-      "c2": "1",
-      "c3": "0.8",
-      "c4": "62",
-      "c1": "1",
-      "i19": "0",
-      "teamId": "fa6a9645-ef71-4566-8166-da700758a8a0",
-      "i3": "4",
-      "i4": "3",
-      "i5": "team_-rolan_",
-      "premade": false,
-      "c5": "7",
-      "bestOf": "1",
-      "competitionId": "f4148ddd-bce8-41b8-9131-ee83afcdd6dd",
-      "date": 1769288050000,
-      "game": "cs2",
-      "gameMode": "5v5",
-      "i0": "EU",
-      "i1": "de_anubis",
-      "i12": "20",
-      "i18": "7 / 13",
-      "i2": "76b219c4-19cf-4359-b7d5-5c74038b88e4",
-      "matchId": "1-f8e69f76-a709-46e1-b23d-ca0fa117bad1",
-      "matchRound": "1",
-      "played": "1",
-      "status": "APPLIED",
-      "elo": "2456",
-      "elo_delta": "-25"
-    },
-    {
-      "_id": {
         "matchId": "69753921cc71ab1c182f7b2f",
         "playerId": "336c5c35-534c-488d-b786-31ad68c83e9e"
       },
@@ -13450,6 +13401,11 @@
       "date": 1798754275000,
       "elo": "2333",
       "matchId": "1-ed385726-c77e-42b9-ada0-b9bb88e6dae5"
+    },
+    {
+      "date": 1798756170000,
+      "elo": "2363",
+      "matchId": "1-b8a4f636-060a-47ff-a5c6-3783b9bc4ac3"
     }
   ],
   "b24b225e-3796-4283-a5e4-a351bbf82295": [
@@ -19705,55 +19661,6 @@
   "f7414b6d-c590-4851-b2dc-ea9ead5fa994": [
     {
       "_id": {
-        "matchId": "692dfa60960faf779e66cc6a",
-        "playerId": "f7414b6d-c590-4851-b2dc-ea9ead5fa994"
-      },
-      "created_at": 1764620896468,
-      "updated_at": 1764620986669,
-      "i10": "1",
-      "i13": "13",
-      "i15": "1",
-      "i14": "0",
-      "i16": "0",
-      "nickname": "-tieN",
-      "playerId": "f7414b6d-c590-4851-b2dc-ea9ead5fa994",
-      "i40": "2",
-      "i20": "1306",
-      "i6": "16",
-      "i7": "1",
-      "i8": "14",
-      "i9": "1",
-      "c10": "59.4",
-      "c2": "1.14",
-      "c3": "0.73",
-      "c4": "81",
-      "c1": "1",
-      "i19": "0",
-      "teamId": "51a6f70c-c0cc-4871-a2b2-a5ccb22cade9",
-      "i3": "7",
-      "i4": "6",
-      "i5": "team_FRAUDE",
-      "premade": false,
-      "c5": "13",
-      "bestOf": "1",
-      "competitionId": "f4148ddd-bce8-41b8-9131-ee83afcdd6dd",
-      "date": 1764620895000,
-      "game": "cs2",
-      "gameMode": "5v5",
-      "i0": "EU",
-      "i1": "de_mirage",
-      "i12": "22",
-      "i18": "13 / 9",
-      "i2": "51a6f70c-c0cc-4871-a2b2-a5ccb22cade9",
-      "matchId": "1-7379ba7d-de41-4a41-a723-ea6e7bdb10a8",
-      "matchRound": "1",
-      "played": "1",
-      "status": "APPLIED",
-      "elo": "2826",
-      "elo_delta": "30"
-    },
-    {
-      "_id": {
         "matchId": "692f5cc76557083573b5a675",
         "playerId": "f7414b6d-c590-4851-b2dc-ea9ead5fa994"
       },
@@ -24166,6 +24073,11 @@
       "date": 1798749534000,
       "elo": "2254",
       "matchId": "1-7acb11ba-361e-4648-b6cd-78433c59276b"
+    },
+    {
+      "date": 1798765197000,
+      "elo": "2254",
+      "matchId": "1-da9e5523-a3b9-4327-8153-dbf7bffdc221"
     }
   ],
   "54b112de-02cf-4b57-b480-bb23fd6bed0c": [
@@ -36935,55 +36847,6 @@
   "48d3644c-c40d-4df5-91b0-ae28d17c3e98": [
     {
       "_id": {
-        "matchId": "698fa4b1f65521b67ee3f185",
-        "playerId": "48d3644c-c40d-4df5-91b0-ae28d17c3e98"
-      },
-      "created_at": 1771021489520,
-      "updated_at": 1771021579709,
-      "i10": "1",
-      "i13": "19",
-      "i15": "0",
-      "i14": "2",
-      "i16": "0",
-      "nickname": "noxq",
-      "playerId": "48d3644c-c40d-4df5-91b0-ae28d17c3e98",
-      "i40": "7",
-      "i20": "2527",
-      "i6": "26",
-      "i7": "9",
-      "i8": "21",
-      "i9": "6",
-      "c10": "90.2",
-      "c2": "1.24",
-      "c3": "0.93",
-      "c4": "73",
-      "c1": "1",
-      "i19": "4",
-      "teamId": "e6e8487a-6f3c-47d1-b7b0-32990c546674",
-      "i3": "2",
-      "i4": "10",
-      "i5": "team_P7m",
-      "premade": false,
-      "c5": "16",
-      "bestOf": "1",
-      "competitionId": "f4148ddd-bce8-41b8-9131-ee83afcdd6dd",
-      "date": 1771021488000,
-      "game": "cs2",
-      "gameMode": "5v5",
-      "i0": "EU",
-      "i1": "de_ancient",
-      "i12": "28",
-      "i18": "16 / 12",
-      "i2": "e6e8487a-6f3c-47d1-b7b0-32990c546674",
-      "matchId": "1-adfc367e-c35a-48ce-847f-55e45f0f1f8a",
-      "matchRound": "1",
-      "played": "1",
-      "status": "APPLIED",
-      "elo": "3113",
-      "elo_delta": "30"
-    },
-    {
-      "_id": {
         "matchId": "6990b492b2f65e0f50385374",
         "playerId": "48d3644c-c40d-4df5-91b0-ae28d17c3e98"
       },
@@ -39129,6 +38992,11 @@
       "date": 1798754275000,
       "elo": "2549",
       "matchId": "1-ed385726-c77e-42b9-ada0-b9bb88e6dae5"
+    },
+    {
+      "date": 1798756170000,
+      "elo": "2579",
+      "matchId": "1-b8a4f636-060a-47ff-a5c6-3783b9bc4ac3"
     }
   ],
   "ff7a4321-10c3-4a11-83f0-5e590866ef3f": [
